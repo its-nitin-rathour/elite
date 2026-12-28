@@ -226,7 +226,7 @@
         <div class="grid sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" data-i18n="lblType">Visit Type</label>
-            <select id="inlineType" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+            <select id="inlineType" onchange="toggleAddressField('inline')" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
               <option value="Clinic Visit">Clinic Visit</option>
               <option value="Home Visit">Home Visit</option>
             </select>
@@ -235,6 +235,12 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" data-i18n="lblCondition">Health Concern / Problem</label>
             <input type="text" id="inlineCondition" placeholder="e.g. Back pain, Migraine, Knee pain" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
+        </div>
+
+        <!-- Conditional Home Visit Address Field -->
+        <div id="inlineAddressWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" data-i18n="lblAddress">Full Home Address (for Home Visit) *</label>
+          <textarea id="inlineAddress" rows="2" placeholder="House/Flat No., Street, Landmark, Area, Pincode" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
 
         <p id="inlineError" class="hidden text-xs font-semibold text-red-600"></p>
@@ -282,8 +288,8 @@
 
   <!-- Booking Modal (Triggered from Header & Hero Buttons) -->
   <div id="bookingModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
-      <div class="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between sticky top-0">
         <div>
           <h3 class="font-extrabold text-lg" data-i18n="formTitle">Book Your Appointment</h3>
           <p class="text-xs text-emerald-100">Elite Wellness • 9899064590</p>
@@ -320,7 +326,7 @@
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblType">Visit Type</label>
-            <select id="modalType" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+            <select id="modalType" onchange="toggleAddressField('modal')" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
               <option value="Clinic Visit">Clinic Visit</option>
               <option value="Home Visit">Home Visit</option>
             </select>
@@ -330,6 +336,13 @@
             <input type="text" id="modalCondition" placeholder="e.g. Back pain" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
           </div>
         </div>
+
+        <!-- Conditional Home Visit Address Field (Modal) -->
+        <div id="modalAddressWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblAddress">Full Home Address (for Home Visit) *</label>
+          <textarea id="modalAddress" rows="2" placeholder="House/Flat No., Street, Landmark, Area, Pincode" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
         <p id="modalError" class="hidden text-xs font-semibold text-red-600"></p>
         <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow transition" data-i18n="btnSubmitWA">
           Confirm Appointment via WhatsApp
@@ -413,6 +426,7 @@
         quickSlots: 'Quick select:',
         lblType: 'Visit Type',
         lblCondition: 'Health Concern / Problem',
+        lblAddress: 'Full Home Address (for Home Visit) *',
         btnSubmitWA: 'Confirm Appointment via WhatsApp',
         footLoc: 'Clinic Address',
         footContact: 'Contact'
@@ -456,6 +470,7 @@
         quickSlots: 'जल्दी चुनें:',
         lblType: 'विज़िट का प्रकार',
         lblCondition: 'समस्या / बीमारी',
+        lblAddress: 'पूरा घर का पता (होम विज़िट के लिए) *',
         btnSubmitWA: 'व्हाट्सएप पर अपॉइंटमेंट पक्का करें',
         footLoc: 'क्लीनिक का पता',
         footContact: 'सम्पर्क सूत्र'
@@ -507,6 +522,20 @@
       document.getElementById(inputId).value = timeVal;
     }
 
+    function toggleAddressField(prefix) {
+      const visitType = document.getElementById(`${prefix}Type`).value;
+      const wrap = document.getElementById(`${prefix}AddressWrap`);
+      const input = document.getElementById(`${prefix}Address`);
+      if (visitType === 'Home Visit') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+        input.value = '';
+      }
+    }
+
     function openModal() {
       document.getElementById('bookingModal').classList.remove('hidden');
     }
@@ -530,6 +559,7 @@
       const date = document.getElementById(`${prefix}Date`).value;
       const time = document.getElementById(`${prefix}Time`).value;
       const type = document.getElementById(`${prefix}Type`).value;
+      const address = document.getElementById(`${prefix}Address`).value.trim();
       const cond = document.getElementById(`${prefix}Condition`).value.trim() || 'General Consultation';
       const errEl = document.getElementById(`${prefix}Error`);
 
@@ -540,16 +570,30 @@
         errEl.classList.remove('hidden');
         return;
       }
+
+      if (type === 'Home Visit' && !address) {
+        errEl.textContent = currentLang === 'en'
+          ? 'Please enter your full address for a Home Visit.'
+          : 'कृपया होम विज़िट के लिए अपना पूरा पता दर्ज करें।';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
       errEl.classList.add('hidden');
 
-      const msg = `Hello Elite Wellness,%0A` +
+      let msg = `Hello Elite Wellness,%0A` +
         `I would like to book an appointment:%0A` +
         `• Name: ${encodeURIComponent(name)}%0A` +
         `• Phone: ${encodeURIComponent(phone)}%0A` +
         `• Date: ${encodeURIComponent(date)}%0A` +
         `• Time: ${encodeURIComponent(formatTime12h(time))}%0A` +
-        `• Visit Type: ${encodeURIComponent(type)}%0A` +
-        `• Concern: ${encodeURIComponent(cond)}`;
+        `• Visit Type: ${encodeURIComponent(type)}%0A`;
+
+      if (type === 'Home Visit') {
+        msg += `• Address: ${encodeURIComponent(address)}%0A`;
+      }
+
+      msg += `• Concern: ${encodeURIComponent(cond)}`;
 
       window.open(`https://wa.me/919899064590?text=${msg}`, '_blank', 'noopener');
       if (prefix === 'modal') closeModal();
